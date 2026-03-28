@@ -6,7 +6,6 @@ import { validateFormEventWithLLM } from "../utils/validateFormWithLLM";
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const config = useRuntimeConfig();
-  const client = davClient();
 
   let aiResponse;
 
@@ -36,7 +35,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     // Create the task on the CalDAV server
-    await client.createTask(task.vcalendar, `${task.uid}.ics`);
+    await davClient.createTask(task.vcalendar, `${task.uid}.ics`);
 
     // Send email notification
     await sendEmail({

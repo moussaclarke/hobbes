@@ -16,7 +16,6 @@ const escapeDescription = (description: string): string => {
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const config = useRuntimeConfig();
-  const client = davClient();
   const { email } = getEmailFromEvent(event);
 
   const userName = email ? email : "unknown";
@@ -24,7 +23,7 @@ export default defineEventHandler(async (event) => {
   const uid = body.taskId;
   const content = body.content;
 
-  const task = await client.getTask(uid);
+  const task = await davClient.getTask(uid);
 
   // todo update the task data element
 
@@ -74,7 +73,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     // Create the task on the CalDAV server
-    await client.updateTask(task);
+    await davClient.updateTask(task);
 
     // Send email notification
     await sendEmail({
