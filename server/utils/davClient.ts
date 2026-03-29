@@ -166,7 +166,8 @@ async function discoverPrincipal(): Promise<string> {
   );
   const json = xmlParser.parse(await res.text());
   const href =
-    json?.multistatus?.response?.propstat?.prop?.["current-user-principal"]?.href;
+    json?.multistatus?.response?.propstat?.prop?.["current-user-principal"]
+      ?.href;
   if (!href) {
     throw createError({
       statusCode: 502,
@@ -193,7 +194,8 @@ async function discoverCalendarHome(principalHref: string): Promise<string> {
   if (!href) {
     throw createError({
       statusCode: 502,
-      message: "CalDAV calendar-home-set discovery failed — unexpected response shape",
+      message:
+        "CalDAV calendar-home-set discovery failed — unexpected response shape",
     });
   }
   return href;
@@ -309,7 +311,13 @@ const getTasks = async (): Promise<DAVObject[]> => {
       </c:comp-filter>
     </c:comp-filter>`,
   );
-  return tasks.filter((t) => !parseTask(t).categories?.includes("private"));
+  const seen = new Set<string>();
+  return tasks.reduce<DAVObject[]>((acc, t) => {
+    const { id, categories } = parseTask(t);
+    if (!id || seen.has(id) || categories?.includes("private")) return acc;
+    seen.add(id);
+    return [...acc, t];
+  }, []);
 };
 
 const getTask = async (uid: string): Promise<DAVObject> => {
@@ -330,7 +338,10 @@ const getTask = async (uid: string): Promise<DAVObject> => {
   return tasks[0];
 };
 
-const createTask = async (vtodo: string, filename: string): Promise<Response> => {
+const createTask = async (
+  vtodo: string,
+  filename: string,
+): Promise<Response> => {
   const config = useRuntimeConfig();
   const url = config.davBase + (await getCalendarHref()) + filename;
   return fetch(url, {
