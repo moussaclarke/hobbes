@@ -1,8 +1,17 @@
+## [0.3.3] - 2026-03-29
+
+### ⚙️ Miscellaneous Tasks
+
+- Deduplicate items
 ## [0.3.2] - 2026-03-28
 
 ### 🚜 Refactor
 
 - Tidy up dav client
+
+### 📚 Documentation
+
+- Update changelog
 ## [0.3.1] - 2026-03-28
 
 ### 📚 Documentation
