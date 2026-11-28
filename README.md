@@ -78,8 +78,6 @@ The app also needs to be secured behind [Cloudflare Access](https://www.cloudfla
 
 It also needs [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) to provide subjective issue validation and feedback. The "Workers AI" binding needs to be enabled on the project and assigned to the `AI` name.
 
-This could all be in a `wrangler.toml` file, but that's a job for another day.
-
 ## Transactional Email Service
 
 I use [resend](https://resend.com/), which has a generous free tier. This is currently the only supported service, however it should be pretty straightforward to handle other services by implementing an appropriate `emailProvider` - have a look at `server/utils/emailProviders/resend.ts`.  PRs welcome.
