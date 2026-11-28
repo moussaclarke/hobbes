@@ -24,6 +24,10 @@ const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "@_",
   removeNSPrefix: true,
+  processEntities: {
+    maxTotalExpansions: 2000,
+    maxExpandedLength: 100000,
+  },
 });
 
 // ── Digest auth ───────────────────────────────────────────────────────────────
