@@ -174,6 +174,7 @@ const { issueTypeHelpTextMap, descriptionHelpTextMap, contextHelpTextMap } =
 useHead({
   title: "Hobbes | Submit an issue",
 });
+definePageMeta({ key: (route) => String(route.params.slug) });
 
 const issueType = ref("bug");
 const priority = ref("low");
@@ -190,8 +191,17 @@ const formattedWarningMessage = computed(() => {
 const warningMessage = ref("");
 const disabled = ref(false);
 const submitting = ref(false);
-const projectName = useRuntimeConfig().public.davCalName;
-const notificationEmail = useRuntimeConfig().public.notificationEmail;
+const { slug } = useRoute().params;
+const currentProject = await useCurrentProject();
+if (!currentProject.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "Project not found",
+    fatal: true,
+  });
+}
+const projectName = currentProject.value.name;
+const notificationEmail = currentProject.value.notificationEmail;
 
 const formatHelpText = (text: string) => {
   const points = text
@@ -232,7 +242,7 @@ const submitForm = async () => {
     errorMessage.value = "";
     warningMessage.value = "";
 
-    const response = await $fetch("/api/form", {
+    const response = await $fetch(`/api/projects/${slug}/form`, {
       method: "POST",
       body: formData,
     });

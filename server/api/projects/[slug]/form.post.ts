@@ -1,17 +1,25 @@
 import davClient from "~/server/utils/davClient";
-import { sendEmail } from "../utils/email";
-import { formEventToTask } from "../utils/formEventToTask";
-import { validateFormEventWithLLM } from "../utils/validateFormWithLLM";
+import { sendEmail } from "~/server/utils/email";
+import { formEventToTask } from "~/server/utils/formEventToTask";
+import { validateFormEventWithLLM } from "~/server/utils/validateFormWithLLM";
+import {
+  getProjectNotificationEmail,
+  getProjectPrompt,
+} from "~/server/utils/projects";
+import { requireProject } from "~/server/utils/projectAccess";
 
 export default defineEventHandler(async (event) => {
+  const project = requireProject(event, getRouterParam(event, "slug"));
   const body = await readBody(event);
-  const config = useRuntimeConfig();
 
   let aiResponse;
 
   if (!body.aiResponse) {
     try {
-      aiResponse = await validateFormEventWithLLM(event);
+      aiResponse = await validateFormEventWithLLM(
+        event,
+        getProjectPrompt(project),
+      );
     } catch (error) {
       aiResponse = {
         valid: true, // true because we should let it pass so as not to block the user
@@ -35,17 +43,16 @@ export default defineEventHandler(async (event) => {
 
   try {
     // Create the task on the CalDAV server
-    // TEMP: removed when this route moves under /api/projects/[slug]
     await davClient.createTask(
-      config.davCalName,
+      project.calendar,
       task.vcalendar,
       `${task.uid}.ics`,
     );
 
     // Send email notification
     await sendEmail({
-      to: config.notificationEmail,
-      subject: `New Task Created: ${task.formattedSummary}`,
+      to: getProjectNotificationEmail(project),
+      subject: `[${project.calendar}] New Task Created: ${task.formattedSummary}`,
       text: `
     A new task has been created:
 

@@ -29,7 +29,10 @@ or
 VALID: false
 Do not include any other characters in this validation line`;
 
-export const validateFormEventWithLLM = async (event: H3Event) => {
+export const validateFormEventWithLLM = async (
+  event: H3Event,
+  projectPrompt?: string,
+) => {
   const body: {
     summary: string;
     description: string;
@@ -48,9 +51,7 @@ export const validateFormEventWithLLM = async (event: H3Event) => {
 Description: ${descriptionHelpTextMap[body.issueType]}
 Context: ${contextHelpTextMap[body.issueType]}`;
 
-  const projectPrompt = useRuntimeConfig().projectPrompt;
-
-  const prompt = `${promptStart} ${projectPrompt} ${promptMiddle} In this case the user filed a ${body.issueType} issue. ${helpText} ${promptEnd}`;
+  const prompt = `${promptStart} ${projectPrompt ?? ""} ${promptMiddle} In this case the user filed a ${body.issueType} issue. ${helpText} ${promptEnd}`;
 
   const ai = event.context.cloudflare.env.AI;
 
