@@ -1,6 +1,8 @@
 import davClient from "~/server/utils/davClient";
-import { sendEmail } from "../utils/email";
-import { getEmailFromEvent } from "../utils/getEmailFromEvent";
+import { sendEmail } from "~/server/utils/email";
+import { getEmailFromEvent } from "~/server/utils/getEmailFromEvent";
+import { getProjectNotificationEmail } from "~/server/utils/projects";
+import { requireProject } from "~/server/utils/projectAccess";
 
 const escapeDescription = (description: string): string => {
   // First, escape special characters
@@ -14,8 +16,8 @@ const escapeDescription = (description: string): string => {
 };
 
 export default defineEventHandler(async (event) => {
+  const project = requireProject(event, getRouterParam(event, "slug"));
   const body = await readBody(event);
-  const config = useRuntimeConfig();
   const { email } = getEmailFromEvent(event);
 
   const userName = email ? email : "unknown";
@@ -23,8 +25,7 @@ export default defineEventHandler(async (event) => {
   const uid = body.taskId;
   const content = body.content;
 
-  // TEMP: removed when this route moves under /api/projects/[slug]
-  const task = await davClient.getTask(config.davCalName, uid);
+  const task = await davClient.getTask(project.calendar, uid);
 
   // todo update the task data element
 
@@ -78,8 +79,8 @@ export default defineEventHandler(async (event) => {
 
     // Send email notification
     await sendEmail({
-      to: config.notificationEmail,
-      subject: `New Comment`,
+      to: getProjectNotificationEmail(project),
+      subject: `[${project.calendar}] New Comment`,
       text: `
     A new comment has been added:
 

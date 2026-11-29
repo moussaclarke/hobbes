@@ -14,6 +14,7 @@
 <script setup lang="ts">
 const props = defineProps<{ task: Task }>();
 
+const slug = useRoute().params.slug;
 const comment = ref("");
 const disabled = ref(false);
 const taskData = inject("taskData") as Ref<Task[]>;
@@ -21,7 +22,7 @@ const openFull = inject("openFull") as (task: Task) => void;
 
 const addComment = async () => {
   disabled.value = true;
-  const res = await $fetch("/api/comment", {
+  const res = await $fetch(`/api/projects/${slug}/comment`, {
     method: "POST",
     body: {
       taskId: props.task.id,
