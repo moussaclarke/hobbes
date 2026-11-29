@@ -19,6 +19,10 @@ export default defineNuxtConfig({
     emailProvider: process.env.EMAIL_PROVIDER,
     emailApiKey: process.env.EMAIL_API_KEY,
     notificationEmail: process.env.NOTIFICATION_EMAIL,
+    // Runtime-only: overridden by NUXT_* env vars. Must NOT read process.env here.
+    projects: "",
+    projectPrompts: "",
+    devUserEmail: "",
   },
   nitro: {
     prerender: {

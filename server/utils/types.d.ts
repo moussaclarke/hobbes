@@ -31,3 +31,17 @@ declare type EmailOptions = {
 };
 
 declare type EmailProvider = (options: EmailOptions) => Promise<void>;
+
+declare interface Project {
+  slug: string;
+  calendar: string;
+  users: string[]; // normalised lowercase
+  notificationEmail?: string;
+  prompt?: string; // merged from projectPrompts
+}
+
+declare interface PublicProject {
+  slug: string;
+  name: string; // = calendar
+  notificationEmail?: string; // already resolved incl. global fallback
+}

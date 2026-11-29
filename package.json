@@ -7,6 +7,7 @@
     "dev": "nuxt dev --dotenv .env.test --host",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "test": "vitest run",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
