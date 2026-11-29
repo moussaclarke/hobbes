@@ -19,5 +19,10 @@ export const getEmailFromEvent = (event: H3Event) => {
       return { email: null };
     }
   }
+  // dev-only override, never active in production builds
+  if (import.meta.dev) {
+    const dev = useRuntimeConfig().devUserEmail;
+    if (dev) return { email: dev };
+  }
   return { email: null };
 };
