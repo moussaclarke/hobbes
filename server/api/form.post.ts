@@ -35,7 +35,12 @@ export default defineEventHandler(async (event) => {
 
   try {
     // Create the task on the CalDAV server
-    await davClient.createTask(task.vcalendar, `${task.uid}.ics`);
+    // TEMP: removed when this route moves under /api/projects/[slug]
+    await davClient.createTask(
+      config.davCalName,
+      task.vcalendar,
+      `${task.uid}.ics`,
+    );
 
     // Send email notification
     await sendEmail({

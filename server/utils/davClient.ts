@@ -80,7 +80,8 @@ function buildDigestHeader(
 // round-trips. The digest challenge is busted on 401 to handle nonce expiry.
 
 let cachedDigest: DigestChallenge | undefined;
-let cachedCalendarHref: string | undefined;
+const cachedCalendarHrefs = new Map<string, string>();
+let cachedCalendarHome: string | undefined;
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 
@@ -205,8 +206,11 @@ async function discoverCalendarHome(principalHref: string): Promise<string> {
   return href;
 }
 
-/** Step 3: PROPFIND calendar home → find calendar matching config.davCalName. */
-async function findCalendar(homeHref: string): Promise<string> {
+/** Step 3: PROPFIND calendar home → find calendar matching the given display name. */
+async function findCalendar(
+  homeHref: string,
+  calendar: string,
+): Promise<string> {
   const config = useRuntimeConfig();
   const res = await davFetch(
     config.davBase + homeHref,
@@ -229,7 +233,7 @@ async function findCalendar(homeHref: string): Promise<string> {
       if (ps.status && !String(ps.status).includes("200")) continue;
       if (
         props.resourcetype?.calendar !== undefined &&
-        props.displayname === config.davCalName
+        props.displayname === calendar
       ) {
         if (!r.href) continue;
         return r.href;
@@ -239,17 +243,21 @@ async function findCalendar(homeHref: string): Promise<string> {
 
   throw createError({
     statusCode: 404,
-    message: `Calendar "${config.davCalName}" not found`,
+    message: `Calendar "${calendar}" not found`,
   });
 }
 
 /** Runs the 3-step discovery chain and caches the result. */
-async function getCalendarHref(): Promise<string> {
-  if (cachedCalendarHref) return cachedCalendarHref;
-  const principalHref = await discoverPrincipal();
-  const homeHref = await discoverCalendarHome(principalHref);
-  cachedCalendarHref = await findCalendar(homeHref);
-  return cachedCalendarHref;
+async function getCalendarHref(calendar: string): Promise<string> {
+  const cached = cachedCalendarHrefs.get(calendar);
+  if (cached) return cached;
+  if (!cachedCalendarHome) {
+    const principalHref = await discoverPrincipal();
+    cachedCalendarHome = await discoverCalendarHome(principalHref);
+  }
+  const href = await findCalendar(cachedCalendarHome, calendar);
+  cachedCalendarHrefs.set(calendar, href);
+  return href;
 }
 
 // ── REPORT helper ─────────────────────────────────────────────────────────────
@@ -301,8 +309,8 @@ async function report(
 // Exported as a plain object — the factory pattern was misleading since all
 // state is module-level and shared across calls anyway.
 
-const getTasks = async (): Promise<DAVObject[]> => {
-  const href = await getCalendarHref();
+const getTasks = async (calendar: string): Promise<DAVObject[]> => {
+  const href = await getCalendarHref(calendar);
   const tasks = await report(
     href,
     // Server-side filter; JS-side filter below is a fallback for servers that
@@ -324,8 +332,11 @@ const getTasks = async (): Promise<DAVObject[]> => {
   }, []);
 };
 
-const getTask = async (uid: string): Promise<DAVObject> => {
-  const href = await getCalendarHref();
+const getTask = async (
+  calendar: string,
+  uid: string,
+): Promise<DAVObject> => {
+  const href = await getCalendarHref(calendar);
   const tasks = await report(
     href,
     `<c:comp-filter name="VCALENDAR">
@@ -343,11 +354,12 @@ const getTask = async (uid: string): Promise<DAVObject> => {
 };
 
 const createTask = async (
+  calendar: string,
   vtodo: string,
   filename: string,
 ): Promise<Response> => {
   const config = useRuntimeConfig();
-  const url = config.davBase + (await getCalendarHref()) + filename;
+  const url = config.davBase + (await getCalendarHref(calendar)) + filename;
   return fetch(url, {
     method: "PUT",
     headers: {

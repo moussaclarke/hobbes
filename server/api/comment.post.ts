@@ -23,7 +23,8 @@ export default defineEventHandler(async (event) => {
   const uid = body.taskId;
   const content = body.content;
 
-  const task = await davClient.getTask(uid);
+  // TEMP: removed when this route moves under /api/projects/[slug]
+  const task = await davClient.getTask(config.davCalName, uid);
 
   // todo update the task data element
 
