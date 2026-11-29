@@ -1,6 +1,9 @@
 import type { H3Event } from "h3";
 import { getEmailFromEvent } from "~/server/utils/getEmailFromEvent";
-import { getProjects } from "~/server/utils/projects";
+import {
+  getProjectNotificationEmail,
+  getProjects,
+} from "~/server/utils/projects";
 
 export function normaliseEmail(
   email: string | null | undefined,
@@ -43,4 +46,12 @@ export function requireProject(
     throw createError({ statusCode: 404, message: "Project not found" });
   }
   return project;
+}
+
+export function toPublicProject(project: Project): PublicProject {
+  return {
+    slug: project.slug,
+    name: project.calendar,
+    notificationEmail: getProjectNotificationEmail(project),
+  };
 }
