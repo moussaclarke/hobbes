@@ -4,7 +4,8 @@ compatibility_date = "2025-07-18"
 pages_build_output_dir = "dist"
 
 [vars]
-NUXT_DAV_CAL_NAME = "Calendar Name"
+# NUXT_PROJECTS and NUXT_PROJECT_PROMPTS must be set as secrets (they contain
+# email addresses). Do NOT add them to [vars] in anything committed.
 NUXT_DAV_AUTH_METHOD = "digest"
 NUXT_DAV_BASE = "https://my.baikal.server"
 NUXT_DAV_URI = "/dav.php"

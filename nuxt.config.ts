@@ -5,13 +5,8 @@ export default defineNuxtConfig({
   modules: ["@unocss/nuxt"],
   css: ["~/assets/scss/_reset.scss", "~/assets/scss/app.scss"],
   runtimeConfig: {
-    public: {
-      davCalName: process.env.DAV_CAL_NAME,
-      notificationEmail: process.env.NOTIFICATION_EMAIL,
-    },
     davUser: process.env.DAV_USER,
     davPassword: process.env.DAV_PASSWORD,
-    davCalName: process.env.DAV_CAL_NAME,
     davAuthMethod: process.env.DAV_AUTH_METHOD,
     davBase: process.env.DAV_BASE,
     davURI: process.env.DAV_URI,

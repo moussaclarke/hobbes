@@ -23,6 +23,7 @@ Hobbes is opinionated. The main goals and features are:
 - to support markdown in the task description.
 - to implement a simple, markdown-compatible custom commenting system for tasks, which is still functional in external CalDAV clients which know nothing about markdown.
 - to allow clients to add new issues for triage, and to encourage them to submit useful, actionable issues, leveraging LLMs for inline, subjective feedback.
+- to serve multiple projects from one install, each with its own access list.
 - to be essentially free to host on Cloudflare pages/workers.
 
 Actual task management and editing can happen via apps such as [Thunderbird](https://www.thunderbird.net/) on desktop, and [Tasks.org](https://tasks.org/) on phones. Hobbes is only tested against a [baikal](https://sabre.io/baikal/) server, but it may work with other compliant CalDAV servers, like Radicale, FastMail, Nextcloud or whatever.
@@ -62,7 +63,7 @@ nr build
 nlx nuxi build --dotenv .env
 ```
 
-Be careful not leak secrets into the production build. The only field you actually need to fill in for `.env` is `DAV_CAL_NAME` since that will get bundled. See below for how to set up the rest of the env vars in production.
+Be careful not to leak secrets into the production build. Nothing is required in `.env` for the build. Do not put `NUXT_PROJECTS` or `NUXT_PROJECT_PROMPTS` in the build env, as they contain email addresses. See below for how to set up the env vars in production.
 
 ## Deploy to Cloudflare Pages
 
@@ -72,7 +73,7 @@ cp wrangler.toml.example wrangler.toml
 nlx wrangler pages deploy
 ```
 
-Secret env vars will need to be set up manually in the cloudflare dashboard. The keys need to be prefixed with "NUXT_" for them to be picked up as runtime env vars. `NUXT_DAV_PASSWORD`, `NUXT_DAV_USER` and `NUXT_EMAIL_API_KEY` should be secrets. The others are defined in `wrangler.toml`
+Secret env vars will need to be set up manually in the cloudflare dashboard. The keys need to be prefixed with "NUXT_" for them to be picked up as runtime env vars. `NUXT_DAV_PASSWORD`, `NUXT_DAV_USER`, `NUXT_EMAIL_API_KEY`, `NUXT_PROJECTS` and `NUXT_PROJECT_PROMPTS` should be secrets (set them in the dashboard, or with `nlx wrangler pages secret put NUXT_PROJECTS`). The others are defined in `wrangler.toml`
 
 The app also needs to be secured behind [Cloudflare Access](https://www.cloudflare.com/en-gb/zero-trust/products/access/) - it relies on cookie headers set by Cloudflare Access to get the email of the currently authenticated user. If you need more than 50 users you'll have to upgrade to a paid Cloudflare Access plan.
 
@@ -86,13 +87,47 @@ I use [resend](https://resend.com/), which has a generous free tier. This is cur
 
 The app uses an llm on Cloudflare Workers AI to validate the quality of client-submitted issues.
 
-The project prompt configuration item tells the llm a bit about the client project when formulating the issue submission feedback. You can also use it to inject any other text into the prompt in case you need to nudge its response further.
+The project prompt is set per project via `NUXT_PROJECT_PROMPTS` (see above). `PROJECT_PROMPT` is the default, used for projects without their own entry. It tells the llm a bit about the client project when formulating the issue submission feedback. You can also use it to inject any other text into the prompt in case you need to nudge its response further.
 
 You can check out a prompt used on a specific project in `.env.example` - I had to specifically tell it that the project didn't have any concept of plugins or it would consistently hallucinate irrelevant plugin-related feedback.
 
 You can experiment with the [playground](https://playground.ai.cloudflare.com/) a bit to see what comes back. See `server/utils/validateFormWithLLM.ts` to check out the rest of the prompt.
 
 It's currently hardcoded to use the `llama-3.3-70b-instruct-fp8-fast` model which seems to work well enough - we could make this configurable in the future. Cloudflare Workers AI free tier is pretty decent - as of writing, you get 10,000 free tokens per day.
+
+## Projects and Access
+
+One Hobbes install serves several projects. A project is one calendar on your CalDAV server (same credentials and server for all). A user authenticated by Cloudflare Access only sees the projects whose `users` list contains their email.
+
+Define your calendars in `NUXT_PROJECTS`.
+
+`NUXT_PROJECTS` is a JSON array (runtime-only, set as a secret):
+
+```json
+[
+  {
+    "slug": "acme-site",
+    "calendar": "Acme Website",
+    "users": ["jane@acme.example", "bob@acme.example"],
+    "notificationEmail": "me@example.com"
+  }
+]
+```
+
+- `slug`: used in the URL (`/acme-site`). Lowercase letters, digits and hyphens, max 64 chars, unique. `api`, `_nuxt` and `cdn-cgi` are reserved.
+- `calendar`: the exact CalDAV calendar display name, which is also the project's display name. Must be unique.
+- `users`: emails allowed to access the project. Matching is exact and case-insensitive (no wildcards or domains). An empty list means nobody.
+- `notificationEmail`: optional, falls back to the global `NOTIFICATION_EMAIL`. Notification subjects are prefixed with `[<calendar>]`.
+
+Unknown and unauthorised projects both return a 404, so project existence is not revealed.
+
+`NUXT_PROJECT_PROMPTS` is a JSON object mapping slug to prompt, e.g. `{"acme-site": "The web application in question is..."}`. Every key must be an existing slug. See Project Prompt below.
+
+Invalid config makes the server log the problem (never including emails) and return a 500.
+
+### Local development
+
+Set `DEV_USER_EMAIL` in `.env.test` to act as a given user. It is only honoured in dev mode, and only when there is no Cloudflare Access cookie.
 
 ## Comment Syntax
 
@@ -118,8 +153,6 @@ You might want to make some tasks private (e.g. internal admin tasks) so that cl
 
 ## Todo
 
-- Support multiple projects
-- Support multiple client user sets and project permissions
 - UI/UX improvements
 - Refactor, particularly CalDAV object parsing/handling
 - Performance improvements
