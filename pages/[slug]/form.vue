@@ -165,8 +165,8 @@
 </template>
 <script setup lang="ts">
 import { micromark } from "micromark";
-import { formHelpMaps } from "../utils/formHelpMaps";
-import { getTaskTypeEmoji } from "../utils/taskTypes";
+import { formHelpMaps } from "../../utils/formHelpMaps";
+import { getTaskTypeEmoji } from "../../utils/taskTypes";
 
 const { issueTypeHelpTextMap, descriptionHelpTextMap, contextHelpTextMap } =
   formHelpMaps;
