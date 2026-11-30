@@ -3,10 +3,18 @@ import { parseProjects } from "~/server/utils/parseProjects";
 let cacheKey: string | null = null;
 let cached: Project[] = [];
 
+function toJsonString(value: unknown): string {
+  if (value == null || value === "") return "";
+  if (typeof value === "string") return value;
+  return JSON.stringify(value);
+}
+
 export function getProjects(): Project[] {
   const config = useRuntimeConfig();
-  const rawProjects = String(config.projects ?? "");
-  const rawPrompts = String(config.projectPrompts ?? "");
+
+  const rawProjects = toJsonString(config.projects);
+  const rawPrompts = toJsonString(config.projectPrompts);
+
   const key = JSON.stringify([rawProjects, rawPrompts]);
 
   if (cacheKey === key) return cached;
@@ -24,7 +32,6 @@ export function getProjects(): Project[] {
     });
   }
 }
-
 export function getProjectPrompt(project: Project): string | undefined {
   return project.prompt ?? useRuntimeConfig().projectPrompt;
 }
