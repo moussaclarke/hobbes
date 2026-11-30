@@ -1,3 +1,13 @@
+## [0.4.1] - 2026-11-30
+
+### 🐛 Bug Fixes
+
+- Imports
+
+### ⚙️ Miscellaneous Tasks
+
+- Update changelog
+- Remove per project notification emails
 ## [0.4.0] - 2026-11-29
 
 ### 🚀 Features
