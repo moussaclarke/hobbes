@@ -1,8 +1,17 @@
+## [0.4.2] - 2026-11-30
+
+### 🐛 Bug Fixes
+
+- Might not be string
 ## [0.4.1] - 2026-11-30
 
 ### 🐛 Bug Fixes
 
 - Imports
+
+### 📚 Documentation
+
+- Update changelog
 
 ### ⚙️ Miscellaneous Tasks
 
