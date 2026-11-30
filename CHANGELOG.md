@@ -1,17 +1,47 @@
+## [0.4.0] - 2026-11-29
+
+### 🚀 Features
+
+- Project config schema, parser and validation
+- Identity and access helpers
+- DavClient takes a calendar argument
+- Projects endpoint and useProjects composable
+- Tasks slice (route, project task list page, root picker)
+- Comment slice
+- Issue form slice
+- Nav shows current project and a switcher
+
+### 🐛 Bug Fixes
+
+- Env var fetch
+
+### 📚 Documentation
+
+- Update read me and examples
+## [0.3.4] - 2026-11-28
+
+### ⚙️ Miscellaneous Tasks
+
+- Increase limits
+- Update readme
 ## [0.3.3] - 2026-03-29
+
+### 📚 Documentation
+
+- Update changelog
 
 ### ⚙️ Miscellaneous Tasks
 
 - Deduplicate items
 ## [0.3.2] - 2026-03-28
 
-### 🚜 Refactor
-
-- Tidy up dav client
-
 ### 📚 Documentation
 
 - Update changelog
+
+### 🚜 Refactor
+
+- Tidy up dav client
 ## [0.3.1] - 2026-03-28
 
 ### 📚 Documentation
@@ -28,16 +58,16 @@
 
 - Do caldav service discovery
 
-### 🚜 Refactor
-
-- Reimplement davclient without all the boilerplate
-
 ### 📚 Documentation
 
 - Add changelog
 - Update readme
 - Update readme
 - Update readme and add wrangler.toml.example
+
+### 🚜 Refactor
+
+- Reimplement davclient without all the boilerplate
 
 ### ⚙️ Miscellaneous Tasks
 
@@ -97,13 +127,13 @@
 - Show priority
 - Friendlier priority display
 
-### 🚜 Refactor
-
-- Tidy up unused scss
-
 ### 📚 Documentation
 
 - Add screenshots
+
+### 🚜 Refactor
+
+- Tidy up unused scss
 ## [0.1.2] - 2025-01-10
 
 ### 🐛 Bug Fixes
@@ -174,6 +204,22 @@
 - Reactive task meta
 - Comment messing up order
 
+### 📚 Documentation
+
+- How to build and deploy
+- Update readme
+- Update readme
+- Fix comment
+- Update readme
+- Update readme
+- Additional non goal
+- Update readme
+- Readme
+- Comment syntax
+- Update readme
+- Update readme and example env
+- Update readme
+
 ### 🚜 Refactor
 
 - Move auth/client into util module
@@ -195,22 +241,6 @@
 - Utils not composables
 - Remove unused v padding style
 - Remove pointless indirection
-
-### 📚 Documentation
-
-- How to build and deploy
-- Update readme
-- Update readme
-- Fix comment
-- Update readme
-- Update readme
-- Additional non goal
-- Update readme
-- Readme
-- Comment syntax
-- Update readme
-- Update readme and example env
-- Update readme
 
 ### 🎨 Styling
 
