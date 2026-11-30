@@ -1,7 +1,6 @@
 import type { H3Event } from "h3";
 import { getEmailFromEvent } from "~/server/utils/getEmailFromEvent";
 import {
-  getProjectNotificationEmail,
   getProjects,
 } from "~/server/utils/projects";
 
@@ -52,6 +51,6 @@ export function toPublicProject(project: Project): PublicProject {
   return {
     slug: project.slug,
     name: project.calendar,
-    notificationEmail: getProjectNotificationEmail(project),
+    notificationEmail: useRuntimeConfig().notificationEmail,
   };
 }

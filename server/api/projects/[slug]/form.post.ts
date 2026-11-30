@@ -3,7 +3,6 @@ import { sendEmail } from "~/server/utils/email";
 import { formEventToTask } from "~/server/utils/formEventToTask";
 import { validateFormEventWithLLM } from "~/server/utils/validateFormWithLLM";
 import {
-  getProjectNotificationEmail,
   getProjectPrompt,
 } from "~/server/utils/projects";
 import { requireProject } from "~/server/utils/projectAccess";
@@ -51,7 +50,7 @@ export default defineEventHandler(async (event) => {
 
     // Send email notification
     await sendEmail({
-      to: getProjectNotificationEmail(project),
+      to: useRuntimeConfig().notificationEmail,
       subject: `[${project.calendar}] New Task Created: ${task.formattedSummary}`,
       text: `
     A new task has been created:

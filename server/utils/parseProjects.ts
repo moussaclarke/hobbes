@@ -80,18 +80,6 @@ export function parseProjects(
 
       const project: Project = { slug, calendar, users };
 
-      if (entry.notificationEmail !== undefined) {
-        if (
-          typeof entry.notificationEmail !== "string" ||
-          !entry.notificationEmail.includes("@")
-        ) {
-          throw new Error(
-            `projects[${index}] (${slug}).notificationEmail is invalid`,
-          );
-        }
-        project.notificationEmail = entry.notificationEmail.trim();
-      }
-
       projects.push(project);
     });
   }

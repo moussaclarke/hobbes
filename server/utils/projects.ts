@@ -25,10 +25,6 @@ export function getProjects(): Project[] {
   }
 }
 
-export function getProjectNotificationEmail(project: Project): string {
-  return project.notificationEmail ?? useRuntimeConfig().notificationEmail;
-}
-
 export function getProjectPrompt(project: Project): string | undefined {
   return project.prompt ?? useRuntimeConfig().projectPrompt;
 }

@@ -1,7 +1,6 @@
 import davClient from "~/server/utils/davClient";
 import { sendEmail } from "~/server/utils/email";
 import { getEmailFromEvent } from "~/server/utils/getEmailFromEvent";
-import { getProjectNotificationEmail } from "~/server/utils/projects";
 import { requireProject } from "~/server/utils/projectAccess";
 
 const escapeDescription = (description: string): string => {
@@ -79,7 +78,7 @@ export default defineEventHandler(async (event) => {
 
     // Send email notification
     await sendEmail({
-      to: getProjectNotificationEmail(project),
+      to: useRuntimeConfig().notificationEmail,
       subject: `[${project.calendar}] New Comment`,
       text: `
     A new comment has been added:

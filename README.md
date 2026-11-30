@@ -108,8 +108,7 @@ Define your calendars in `NUXT_PROJECTS`.
   {
     "slug": "acme-site",
     "calendar": "Acme Website",
-    "users": ["jane@acme.example", "bob@acme.example"],
-    "notificationEmail": "me@example.com"
+    "users": ["jane@acme.example", "bob@acme.example"]
   }
 ]
 ```
@@ -117,7 +116,7 @@ Define your calendars in `NUXT_PROJECTS`.
 - `slug`: used in the URL (`/acme-site`). Lowercase letters, digits and hyphens, max 64 chars, unique. `api`, `_nuxt` and `cdn-cgi` are reserved.
 - `calendar`: the exact CalDAV calendar display name, which is also the project's display name. Must be unique.
 - `users`: emails allowed to access the project. Matching is exact and case-insensitive (no wildcards or domains). An empty list means nobody.
-- `notificationEmail`: optional, falls back to the global `NOTIFICATION_EMAIL`. Notification subjects are prefixed with `[<calendar>]`.
+- Notifications go to the global `NOTIFICATION_EMAIL`. Subjects are prefixed with `[<calendar>]`.
 
 Unknown and unauthorised projects both return a 404, so project existence is not revealed.
 

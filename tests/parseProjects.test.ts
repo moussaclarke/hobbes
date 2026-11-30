@@ -12,8 +12,8 @@ describe("parseProjects", () => {
   });
 
   it("parses a valid config", () => {
-    const r = parseProjects(p([{ ...base, notificationEmail: "n@x.com" }]), "");
-    expect(r).toEqual([{ ...base, notificationEmail: "n@x.com" }]);
+    const r = parseProjects(p([base]), "");
+    expect(r).toEqual([base]);
   });
 
   it("normalises and de-duplicates emails", () => {
@@ -99,8 +99,5 @@ describe("parseProjects", () => {
     }
     expect(msg).not.toBe("");
     expect(msg).not.toContain("secret-no-at");
-    expect(() =>
-      parseProjects(p([{ ...base, notificationEmail: "nope" }]), ""),
-    ).toThrow();
   });
 });
